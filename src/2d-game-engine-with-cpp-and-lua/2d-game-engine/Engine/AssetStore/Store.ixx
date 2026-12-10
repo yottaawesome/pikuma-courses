@@ -20,11 +20,12 @@ export namespace Engine
 			textures.clear();
 		}
 
-		void AddTexture(
+		auto AddTexture(
+			this auto&& self,
 			SDL::SDL_Renderer* renderer, 
 			const std::string& assetId, 
 			const std::filesystem::path& path
-		)
+		) -> decltype(self)
 		{
 			auto surface = SDL::IMG_Load(path.string().c_str());
 			if (not surface)
@@ -33,7 +34,8 @@ export namespace Engine
 			SDL::SDL_DestroySurface(surface);
 			if (not texture)
 				throw SDL::SdlError{ "Failed to create texture from surface" };
-			textures[assetId] = texture;
+			self.textures[assetId] = texture;
+			return self;
 		}
 
 		auto GetTexture(const std::string& assetId) -> SDL::SDL_Texture*

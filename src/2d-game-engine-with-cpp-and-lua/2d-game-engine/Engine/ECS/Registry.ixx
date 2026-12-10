@@ -11,6 +11,7 @@ export namespace Engine
 	class Registry
 	{
 	public:
+		// Entity management
 		auto CreateEntity() -> Entity
 		{
 			auto entityId =
@@ -45,6 +46,79 @@ export namespace Engine
 			Log::Info("Killed entity with ID: {}", entity.GetId());
 		}
 
+		// Tag management
+		auto TagEntity(this auto&& self, Entity entity, const std::string& tag) -> decltype(self)
+		{
+			self.entityPerTag.emplace(tag, entity);
+			self.tagPerEntity.emplace(entity.GetId(), tag);
+			return self;
+		}
+
+		[[nodiscard]]
+		auto EntityHasTag(Entity entity, const std::string& tag) const -> bool
+		{
+			auto iterator = tagPerEntity.find(entity.GetId());
+			if (iterator == tagPerEntity.end())
+				return false;
+			return iterator->second == tag;
+		}
+
+		[[nodiscard]]
+		auto GetEntityByTag(const std::string& tag) const -> Entity
+		{
+			return entityPerTag.at(tag);
+		}
+
+		auto RemoveEntityTag(this auto&& self, Entity entity) -> decltype(self)
+		{
+			auto taggedEntity = self.tagPerEntity.find(entity.GetId());
+			if (taggedEntity != self.tagPerEntity.end())
+			{
+				auto tag = taggedEntity->second;
+				self.entityPerTag.erase(tag);
+				self.tagPerEntity.erase(taggedEntity);
+			}
+			return self;
+		}
+
+		// Group management
+		auto GroupEntity(this auto&& self, Entity entity, const std::string& group) -> decltype(self)
+		{
+			self.entitiesPerGroup.emplace(group, std::set<Entity>{});
+			self.entitiesPerGroup[group].emplace(entity);
+			self.groupPerEntity.emplace(entity.GetId(), group);
+
+			return self;
+		}
+
+		[[nodiscard]]
+		auto EntityBelongsToGroup(Entity entity, const std::string& group) const -> bool
+		{
+			auto groupEntities = entitiesPerGroup.at(group);
+			return groupEntities.find(entity.GetId()) != groupEntities.end();
+		}
+
+		[[nodiscard]]
+		auto GetEntitiesByGroup(const std::string& group) const -> std::vector<Entity>
+		{
+			auto& setOfEntities = entitiesPerGroup.at(group);
+			return std::vector<Entity>{ setOfEntities.begin(), setOfEntities.end() };
+		}
+
+		void RemoveEntityGroup(Entity entity)
+		{
+			// if in group, remove entity from group management
+			auto groupedEntity = groupPerEntity.find(entity.GetId());
+			if (groupedEntity == groupPerEntity.end())
+				return;
+
+			auto group = entitiesPerGroup.find(groupedEntity->second);
+			if (group != entitiesPerGroup.end())
+				if (auto entityInGroup = group->second.find(entity); entityInGroup != group->second.end())
+					group->second.erase(entityInGroup);
+			groupPerEntity.erase(groupedEntity);
+		}
+
 		// Add or remove entities after the update loop to avoid modifying collections while iterating
 		void Update()
 		{
@@ -56,9 +130,13 @@ export namespace Engine
 			for (auto entity : entitiesToBeKilled)
 			{
 				RemoveEntityFromSystems(entity);
+				entityComponentSignatures[entity.GetId()].reset();
 				// make the id free for reuse
 				freeIds.push_back(entity.GetId());
-				entityComponentSignatures[entity.GetId()].reset();
+
+				// Remove any traces of that entity entity from the tag and group management
+				RemoveEntityTag(entity);
+				RemoveEntityGroup(entity);
 			}
 			entitiesToBeKilled.clear();
 		}
@@ -91,7 +169,8 @@ export namespace Engine
 		}
 
 		template<typename T>
-		auto HasComponent(Entity entity) -> bool
+		[[nodiscard]]
+		auto HasComponent(Entity entity) const -> bool
 		{
 			auto componentId = Component<T>::GetId();
 			auto entityId = entity.GetId();
@@ -99,7 +178,8 @@ export namespace Engine
 		}
 
 		template<typename T>
-		auto GetComponent(Entity entity) -> T&
+		[[nodiscard]]
+		auto GetComponent(Entity entity) const -> T&
 		{
 			auto componentId = Component<T>::GetId();
 			auto entityId = entity.GetId();
@@ -122,12 +202,14 @@ export namespace Engine
 		}
 
 		template<typename TSystem>
-		auto HasSystem() -> bool
+		[[nodiscard]]
+		auto HasSystem() const -> bool
 		{
 			return systems.contains(typeid(TSystem));
 		}
 
 		template<typename TSystem>
+		[[nodiscard]]
 		auto GetSystem() -> TSystem&
 		{
 			if (not HasSystem<TSystem>())
@@ -162,6 +244,14 @@ export namespace Engine
 
 		std::set<Entity> entitiesToBeAdded{};
 		std::set<Entity> entitiesToBeKilled{};
+
+		// Entity tags (one tag name per entity)
+		std::unordered_map<std::string, Entity> entityPerTag{};
+		std::unordered_map<std::uint64_t, std::string> tagPerEntity{};
+
+		// Entity groups (a set of entities per group name)
+		std::unordered_map<std::string, std::set<Entity>> entitiesPerGroup{};
+		std::unordered_map<std::uint64_t, std::string> groupPerEntity{};
 
 		std::deque<std::uint64_t> freeIds{};
 	};
