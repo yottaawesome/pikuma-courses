@@ -17,6 +17,7 @@ export namespace Engine
 			RequireComponent<TransformComponent>();
 			RequireComponent<BoxColliderComponent>();
 		}
+
 		void Update(EventBus& eventBus)
 		{
 			auto entities = GetEntities();
@@ -57,6 +58,7 @@ export namespace Engine
 				}
 			}
 		}
+
 	private:
 		auto CheckAABBCollision(
 			const TransformComponent& transformA, const BoxColliderComponent& colliderA,

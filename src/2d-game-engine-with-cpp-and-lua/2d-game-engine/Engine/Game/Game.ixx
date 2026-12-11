@@ -113,7 +113,7 @@ export namespace Engine
 			//
 			// Create the chopper
 			auto chopper = Entity{ self.registry.CreateEntity() };
-			constexpr auto Speed = 1500.f;
+			constexpr auto Speed = 750.f;
 			self.registry
 				.TagEntity(chopper, "player")
 				.AddComponent(chopper, TransformComponent{glm::vec2{ 10.0f, 10.0f }, glm::vec2{ 1.0f, 1.0f }, 0.0})
@@ -121,6 +121,7 @@ export namespace Engine
 				// Since the initial velocity is to the right, the initial srcRect.y should be 32 * 1 (the second row of the spritesheet)
 				.AddComponent(chopper, SpriteComponent{"chopper-image", 32, 32, 1, 0, 32*1})
 				.AddComponent(chopper, AnimationComponent{2, 15, true})
+				.AddComponent(chopper, BoxColliderComponent{ 32, 32 })
 				.AddComponent(chopper, KeyboardControlledComponent{glm::vec2{0, -Speed}, glm::vec2{Speed, 0}, glm::vec2{0, Speed}, glm::vec2{-Speed, 0}})
 				.AddComponent(chopper, ProjectileEmitterComponent{ 
 					.ProjectileVelocity = glm::vec2{ 2500, 2500.0f }, 
@@ -128,7 +129,8 @@ export namespace Engine
 					.HitPercentDamage = 10,
 					.IsFriendly = true,
 				})
-				.AddComponent(chopper, CameraFollowComponent{});
+				.AddComponent(chopper, CameraFollowComponent{})
+				.AddComponent(chopper, HealthComponent{ 100 });
 
 			//
 			// Radar
@@ -148,8 +150,15 @@ export namespace Engine
 				.AddComponent(tank, RigidBodyComponent{glm::vec2{ -0, 0.0f }, 1.0f})
 				.AddComponent(tank, SpriteComponent{"tank-image", 32, 32, 1})
 				.AddComponent(tank, BoxColliderComponent{32, 32})
-				.AddComponent(tank, ProjectileEmitterComponent{glm::vec2{ 500.0f, 0.0f }, 5000, 3000, 0})
-				;
+				.AddComponent(
+					tank, 
+					ProjectileEmitterComponent{
+						.ProjectileVelocity = glm::vec2{ 500.0f, 0.0f }, 
+						.RepeatFrequency = 5000, 
+						.HitPercentDamage = 10, 
+						.IsFriendly = false
+					})
+				.AddComponent(tank, HealthComponent{100});
 
 			auto truck = Entity{ self.registry.CreateEntity() };
 			self.registry
@@ -158,8 +167,13 @@ export namespace Engine
 				.AddComponent(truck, RigidBodyComponent{glm::vec2{ 200.0f, 0.0f }, 1.0f})
 				.AddComponent(truck, SpriteComponent{"truck-image", 32, 32, 1})
 				.AddComponent(truck, BoxColliderComponent{32, 32})
-				.AddComponent(truck, ProjectileEmitterComponent{glm::vec2{ 0, 500.0f }, 3000, 3000, 0})
-				;
+				.AddComponent(truck, ProjectileEmitterComponent{
+					.ProjectileVelocity = glm::vec2{ 0, 500.0f }, 
+					.RepeatFrequency = 1000, 
+					.HitPercentDamage = 50, 
+					.IsFriendly = false
+				})
+				.AddComponent(truck, HealthComponent{ 100 });
 		}
 
 		void Setup(this Game& self)

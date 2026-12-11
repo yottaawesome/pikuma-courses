@@ -28,8 +28,8 @@ export namespace Engine
 			for(auto entity : GetEntities())
 			{
 				// This is how we identify the player entity. We only want the player to emit projectiles on spacebar, not enemies.
-				if (not registry.HasComponent<CameraFollowComponent>(entity))
-					continue;
+				/*if (not registry.HasComponent<CameraFollowComponent>(entity))
+					continue;*/
 
 				auto& projectileEmitter = registry.GetComponent<ProjectileEmitterComponent>(entity);
 				if (projectileEmitter.RepeatFrequency <= 0)
@@ -48,6 +48,7 @@ export namespace Engine
 				}
 
 				registry
+					.GroupEntity(projectile, "projectiles")
 					.AddComponent(projectile, TransformComponent{projectilePosition, glm::vec2{ 1.0f, 1.0f }, 0.0f})
 					.AddComponent(projectile, RigidBodyComponent{projectileEmitter.ProjectileVelocity, 1.0f})
 					.AddComponent(projectile, SpriteComponent{"bullet-image", 4, 4, 4})
@@ -98,6 +99,7 @@ export namespace Engine
 				projectilePosition.y += (transform.scale.y * sprite.height) / 2.0f;
 
 				registry
+					.GroupEntity(projectile, "projectiles")
 					.AddComponent(projectile, TransformComponent{ projectilePosition, glm::vec2{ 1.0f, 1.0f }, 0.0f })
 					.AddComponent(projectile, RigidBodyComponent{ projectileVelocity, 1.0f })
 					.AddComponent(projectile, SpriteComponent{ "bullet-image", 4, 4, 4 })

@@ -48,28 +48,47 @@ export namespace Engine
 
 		// Tag management
 		auto TagEntity(this auto&& self, Entity entity, const std::string& tag) -> decltype(self)
+		try
 		{
 			self.entityPerTag.emplace(tag, entity);
 			self.tagPerEntity.emplace(entity.GetId(), tag);
 			return self;
 		}
+		catch (const std::exception& e)
+		{
+			Log::Error("Failed to tag entity with ID {}: {}", entity.GetId(), e.what());
+			throw;
+		}
 
 		[[nodiscard]]
 		auto EntityHasTag(Entity entity, const std::string& tag) const -> bool
+		try
 		{
 			auto iterator = tagPerEntity.find(entity.GetId());
 			if (iterator == tagPerEntity.end())
 				return false;
 			return iterator->second == tag;
 		}
+		catch (const std::exception& e)
+		{
+			Log::Error("Failed to check tag for entity with ID {}: {}", entity.GetId(), e.what());
+			throw;
+		}
 
 		[[nodiscard]]
 		auto GetEntityByTag(const std::string& tag) const -> Entity
+		try
 		{
 			return entityPerTag.at(tag);
 		}
+		catch (const std::exception& e)
+		{
+			Log::Error("Failed to get entity by tag {}: {}", tag, e.what());
+			throw;
+		}
 
 		auto RemoveEntityTag(this auto&& self, Entity entity) -> decltype(self)
+		try
 		{
 			auto taggedEntity = self.tagPerEntity.find(entity.GetId());
 			if (taggedEntity != self.tagPerEntity.end())
@@ -80,9 +99,15 @@ export namespace Engine
 			}
 			return self;
 		}
+		catch (const std::exception& e)
+		{
+			Log::Error("Failed to remove tag for entity with ID {}: {}", entity.GetId(), e.what());
+			throw;
+		}
 
 		// Group management
 		auto GroupEntity(this auto&& self, Entity entity, const std::string& group) -> decltype(self)
+		try
 		{
 			self.entitiesPerGroup.emplace(group, std::set<Entity>{});
 			self.entitiesPerGroup[group].emplace(entity);
@@ -90,22 +115,44 @@ export namespace Engine
 
 			return self;
 		}
+		catch(const std::exception& e)
+		{
+			Log::Error("Failed to group entity with ID {}: {}", entity.GetId(), e.what());
+			throw;
+		}
 
 		[[nodiscard]]
 		auto EntityBelongsToGroup(Entity entity, const std::string& group) const -> bool
+		try
 		{
+			if (not entitiesPerGroup.contains(group))
+				return false;
 			auto groupEntities = entitiesPerGroup.at(group);
-			return groupEntities.find(entity.GetId()) != groupEntities.end();
+			return groupEntities.contains(entity);
+		}
+		catch(const std::exception& e)
+		{
+			Log::Error("Failed to check if entity with ID {} belongs to group {}: {}", entity.GetId(), group, e.what());
+			throw;
 		}
 
 		[[nodiscard]]
 		auto GetEntitiesByGroup(const std::string& group) const -> std::vector<Entity>
+		try
 		{
+			if (not entitiesPerGroup.contains(group))
+				return {};
 			auto& setOfEntities = entitiesPerGroup.at(group);
 			return std::vector<Entity>{ setOfEntities.begin(), setOfEntities.end() };
 		}
+		catch(const std::exception& e)
+		{
+			Log::Error("Failed to get entities by group {}: {}", group, e.what());
+			throw;
+		}
 
 		void RemoveEntityGroup(Entity entity)
+		try
 		{
 			// if in group, remove entity from group management
 			auto groupedEntity = groupPerEntity.find(entity.GetId());
@@ -117,6 +164,11 @@ export namespace Engine
 				if (auto entityInGroup = group->second.find(entity); entityInGroup != group->second.end())
 					group->second.erase(entityInGroup);
 			groupPerEntity.erase(groupedEntity);
+		}
+		catch(const std::exception& e)
+		{
+			Log::Error("Failed to remove entity with ID {} from its group: {}", entity.GetId(), e.what());
+			throw;
 		}
 
 		// Add or remove entities after the update loop to avoid modifying collections while iterating
