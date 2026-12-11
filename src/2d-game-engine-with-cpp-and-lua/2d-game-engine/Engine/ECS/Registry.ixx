@@ -125,10 +125,7 @@ export namespace Engine
 		auto EntityBelongsToGroup(Entity entity, const std::string& group) const -> bool
 		try
 		{
-			if (not entitiesPerGroup.contains(group))
-				return false;
-			auto groupEntities = entitiesPerGroup.at(group);
-			return groupEntities.contains(entity);
+			return entitiesPerGroup.contains(group) and entitiesPerGroup.at(group).contains(entity);
 		}
 		catch(const std::exception& e)
 		{

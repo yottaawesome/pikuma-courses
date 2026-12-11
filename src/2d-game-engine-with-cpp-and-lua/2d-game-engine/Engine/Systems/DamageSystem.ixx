@@ -51,9 +51,9 @@ export namespace Engine
 
 			auto& healthComponent = registry.GetComponent<HealthComponent>(enemy);
 			healthComponent.HealthPercentage -= projectileComponent.HitPercentDamage;
+
 			if (healthComponent.HealthPercentage <= 0)
 				registry.KillEntity(enemy);
-
 			registry.KillEntity(projectile);
 		}
 
