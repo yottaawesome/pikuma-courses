@@ -87,6 +87,20 @@ export namespace Engine
 			throw;
 		}
 
+		[[nodiscard]]
+		auto TryGetEntityByTag(const std::string& tag) const noexcept -> std::optional<Entity>
+		try
+		{
+			if (entityPerTag.contains(tag))
+				return entityPerTag.at(tag);
+			return std::nullopt;
+		}
+		catch (const std::exception& e)
+		{
+			Log::Error("Failed to try get entity by tag {}: {}", tag, e.what());
+			return std::nullopt;
+		}
+
 		auto RemoveEntityTag(this auto&& self, Entity entity) -> decltype(self)
 		try
 		{
