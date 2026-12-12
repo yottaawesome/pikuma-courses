@@ -10,11 +10,11 @@ You'll need Visual Studio 2026 with the _Desktop development with C++_ workload 
 
 ## Changes
 
-### 3D Graphics Programming
+### 3D Graphics Programming course
 
 The coursework for the 3D Graphics Programming course is implemented in C on Pikuma, whereas I've chosen to implement my coursework in C++23, as C is cumbersome, error-prone and primitive to work with.
 
-### 2D Game Engine
+### 2D Game Engine course
 
 The course is done in C++17, but I've elected to use C++23, mainly for use of C++ modules, RAII, aggregate initialisation, and other convenient features. I work on a super ultrawide monitor, and I've zoomed things in so the low-res sprites have better visibility for me. This will mean lower resolution monitors may display the sprites at unusually large sizes.
 
