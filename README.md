@@ -16,7 +16,7 @@ The coursework for the 3D Graphics Programming course is implemented in C on Pik
 
 ### 2D Game Engine
 
-The course is done in C++17, but I've elected to use C++23, mainly for use of C++ modules, RAII, aggregate initialisation, and other convenient features. I have a super ultrawide monitor, so for the 2D game engine course, I've zoomed things in so the low-res sprites have better visibility for me. This will mean lower resolution monitors will display the sprites at unusually large sizes.
+The course is done in C++17, but I've elected to use C++23, mainly for use of C++ modules, RAII, aggregate initialisation, and other convenient features. I work on a super ultrawide monitor, and I've zoomed things in so the low-res sprites have better visibility for me. This will mean lower resolution monitors may display the sprites at unusually large sizes.
 
 ### Miscellaneous
 
