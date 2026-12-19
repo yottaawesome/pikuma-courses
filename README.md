@@ -20,7 +20,7 @@ The course is done in C++17, but I've elected to use C++23, mainly for use of C+
 
 ### Miscellaneous
 
-I work on Windows and don't have easy access to a Linux or Mac device, so I haven't bothered making anything cross-platform. I use Visual Studio 2026, with `vcpkg` to manage dependencies such as sdl (this means I don't package any of the dependencies), and I've used newer versions of said dependencies. This required updating some of the course code that worked with the dated dependencies. 
+I work on Windows and lack access to a Linux or Mac device, so I haven't bothered making anything cross-platform. I use Visual Studio 2026, with `vcpkg` to manage dependencies such as sdl, so I've not included them in the repo. I've also used newer versions of the dependencies, which required updating some of the old course code to work with the newer versions. 
 
 ## Additional resources
 
